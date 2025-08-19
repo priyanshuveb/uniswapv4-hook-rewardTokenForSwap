@@ -21,20 +21,20 @@ contract RewardsHook is BaseHook, ERC1155 {
     /// @return Permissions struct
     function getHookPermissions() public pure override returns(Hooks.Permissions memory) {
         return Hooks.Permissions({
-                    beforeInitialize: true,
-                    beforeAddLiquidity: true,
-                    beforeSwap: true,
-                    beforeSwapReturnDelta: true,
-                    afterSwap: true,
-                    afterInitialize: false,
-                    beforeRemoveLiquidity: false,
-                    afterAddLiquidity: false,
-                    afterRemoveLiquidity: false,
-                    beforeDonate: false,
-                    afterDonate: false,
-                    afterSwapReturnDelta: false,
-                    afterAddLiquidityReturnDelta: false,
-                    afterRemoveLiquidityReturnDelta: false
+                beforeInitialize: false,
+                afterInitialize: false,
+                beforeAddLiquidity: false,
+                beforeRemoveLiquidity: false,
+                afterAddLiquidity: false,
+                afterRemoveLiquidity: false,
+                beforeSwap: false,
+                afterSwap: true,
+                beforeDonate: false,
+                afterDonate: false,
+                beforeSwapReturnDelta: false,
+                afterSwapReturnDelta: false,
+                afterAddLiquidityReturnDelta: false,
+                afterRemoveLiquidityReturnDelta: false
                 });
     }
 

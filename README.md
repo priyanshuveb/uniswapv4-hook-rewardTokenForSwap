@@ -45,10 +45,12 @@ We would be using `afterSwap` hook.
 - Initialize the constructor by passing in the instance of PoolManager
 - Define a get function which will tell which hooks this pool will be using. Can be done by overriding the `getHookPermissions()` function
 - Write `afterSwap` hook. Hooks return their own selector in the functions, this is a pattern used by the protocol to signal “successful” invocation
-- 
+- write `assignPoints` function to check the type of transaction and assign rewards
+
 
 
 ## Reference
+[How the liquidity is added using modifyLiquidity in test file, calculations of parameters](https://hackmd.io/@vFMCdNzHQNqyPq_Rej0IIw/H12JlwSYA)
 
 [The Uniswap v4-template repo provides a basic foundry environment with required imports already pre-loaded.](https://github.com/uniswapfoundation/v4-template)
 
