@@ -29,7 +29,7 @@ contract TestPointsHook is Test, Deployers, ERC1155TokenReceiver {
     // Native tokens are represented by address(0)
     Currency ethCurrency = Currency.wrap(address(0));
     Currency tokenCurrency;
-	RewardsHook hook;
+    RewardsHook hook;
 
     // 1.  Deploy an instance of the PoolManager
     // 2.  Deploy periphery router contracts for swapping, modifying liquidity, etc
@@ -56,7 +56,7 @@ contract TestPointsHook is Test, Deployers, ERC1155TokenReceiver {
         // Mint a bunch of TOKEN to ourselves and to address(1)
         token.mint(address(this), 1000 ether);
         token.mint(address(1), 1000 ether);
-		console.log("Address: %s", address(this));
+        console.log("Address: %s", address(this));
         // Deploy hook to an address that has the proper flags set
         uint160 flags = uint160(Hooks.AFTER_SWAP_FLAG);
         deployCodeTo("RewardsHook.sol", abi.encode(manager), address(flags));

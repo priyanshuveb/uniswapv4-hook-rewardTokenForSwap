@@ -13,29 +13,28 @@ import {BalanceDelta} from "v4-core/types/BalanceDelta.sol";
 import {IPoolManager} from "v4-core/interfaces/IPoolManager.sol";
 
 contract RewardsHook is BaseHook, ERC1155 {
- constructor(
-        IPoolManager _manager
-    ) BaseHook(_manager) {}
+    constructor(IPoolManager _manager) BaseHook(_manager) {}
     /// @notice Returns a struct of permissions to signal which hook functions are to be implemented
     /// @dev Used at deployment to validate the address correctly represents the expected permissions
     /// @return Permissions struct
-    function getHookPermissions() public pure override returns(Hooks.Permissions memory) {
+
+    function getHookPermissions() public pure override returns (Hooks.Permissions memory) {
         return Hooks.Permissions({
-                beforeInitialize: false,
-                afterInitialize: false,
-                beforeAddLiquidity: false,
-                beforeRemoveLiquidity: false,
-                afterAddLiquidity: false,
-                afterRemoveLiquidity: false,
-                beforeSwap: false,
-                afterSwap: true,
-                beforeDonate: false,
-                afterDonate: false,
-                beforeSwapReturnDelta: false,
-                afterSwapReturnDelta: false,
-                afterAddLiquidityReturnDelta: false,
-                afterRemoveLiquidityReturnDelta: false
-                });
+            beforeInitialize: false,
+            afterInitialize: false,
+            beforeAddLiquidity: false,
+            beforeRemoveLiquidity: false,
+            afterAddLiquidity: false,
+            afterRemoveLiquidity: false,
+            beforeSwap: false,
+            afterSwap: true,
+            beforeDonate: false,
+            afterDonate: false,
+            beforeSwapReturnDelta: false,
+            afterSwapReturnDelta: false,
+            afterAddLiquidityReturnDelta: false,
+            afterRemoveLiquidityReturnDelta: false
+        });
     }
 
     function uri(uint256) public view virtual override returns (string memory) {
@@ -71,7 +70,7 @@ contract RewardsHook is BaseHook, ERC1155 {
     //     /// @notice The hooks of the pool
     //     IHooks hooks;
     // }
-    
+
     // /// @notice Parameter struct for `Swap` pool operations
     // struct SwapParams {
     // /// Whether to swap token0 for token1 or vice versa
@@ -89,12 +88,12 @@ contract RewardsHook is BaseHook, ERC1155 {
         BalanceDelta delta,
         bytes calldata hookData
     ) internal override returns (bytes4, int128) {
-       // A same hook can be utilized by multiple pools, but we only want for pools with ETH asset
-       if(!key.currency0.isAddressZero()) return (this.afterSwap.selector, 0);
+        // A same hook can be utilized by multiple pools, but we only want for pools with ETH asset
+        if (!key.currency0.isAddressZero()) return (this.afterSwap.selector, 0);
         // Now we only want to reward users when they swap out Token against the ETH
         // zeroForOne is true when the user is swapping out Token against ETH(give toknen0, get token1)
 
-        if(!swapParams.zeroForOne) return (this.afterSwap.selector, 0);
+        if (!swapParams.zeroForOne) return (this.afterSwap.selector, 0);
 
         // Mint points equal to 20% of the amount of ETH they spent
         // Since its a zeroForOne swap:
@@ -109,40 +108,34 @@ contract RewardsHook is BaseHook, ERC1155 {
         uint256 ethSpendAmount = uint256(int256(-delta.amount0()));
         uint256 pointsForSwap = ethSpendAmount / 5;
 
-          // Mint the points
+        // Mint the points
         _assignPoints(key.toId(), hookData, pointsForSwap);
 
         // Return the selector to signal successful invocation
         return (this.afterSwap.selector, 0);
     }
 
-    // (almost) all hook functions - have a bytes calldata hookData parameter that comes with it. 
+    // (almost) all hook functions - have a bytes calldata hookData parameter that comes with it.
     // This param can be used to attach arbitrary data for usage by the hook. We'll use this parameter
-    // to encode data about whom the user is (who should get points). We cannot use the address sender 
-    //parameter in hook functions to do that since that contains the address of the router contract. 
-    //Therefore, we will ask the user to pass in their own address via hookData by simply abi.encode'ing 
+    // to encode data about whom the user is (who should get points). We cannot use the address sender
+    //parameter in hook functions to do that since that contains the address of the router contract.
+    //Therefore, we will ask the user to pass in their own address via hookData by simply abi.encode'ing
     //their own address.
     ///@notice helper _assignPoints function that we can just call when we figure out how many points to assign
-    function _assignPoints (
-        PoolId poolId,
-        bytes calldata hookData,
-        uint256 points
-     ) internal {
+    function _assignPoints(PoolId poolId, bytes calldata hookData, uint256 points) internal {
         // If no hookData is passed in, no points will be assigned to anyone
-        if(hookData.length == 0) return;
+        if (hookData.length == 0) return;
         // extract user address from hookData
         address user = abi.decode(hookData, (address));
 
         // If there is hookData but not in the format we're expecting and user address is zero
         // nobody gets any points
         if (user == address(0)) return;
- 
+
         // Mint points to the user against the poolId as the token ID
         // PoolId is a type that wraps bytes32, so we need to convert it to uint256
-        // to use it as a token ID in ERC1155 
+        // to use it as a token ID in ERC1155
         uint256 poolIdUint = uint256(PoolId.unwrap(poolId));
         _mint(user, poolIdUint, points, "");
-    
-
     }
 }
